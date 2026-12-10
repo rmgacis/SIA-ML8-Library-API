@@ -1,0 +1,20 @@
+# Library REST API routing (requires mod_rewrite, enabled in XAMPP).
+# The public URLs stay /library/api/v1/...; each group of endpoints is handled by one file in v1/.
+RewriteEngine On
+
+# Apache sometimes drops the Authorization header before it reaches PHP; pass it through.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Configuration and helper files are only loaded by PHP, never requested directly.
+RewriteRule ^(config|includes)(/|$) - [F,L]
+
+RewriteRule ^v1/(login|logout|me)/?$ v1/login.php    [QSA,L]
+RewriteRule ^v1/books(/.*)?$         v1/books.php    [QSA,L]
+RewriteRule ^v1/users(/.*)?$         v1/users.php    [QSA,L]
+RewriteRule ^v1/settings/?$          v1/settings.php [QSA,L]
+RewriteRule ^v1/transactions(/.*)?$  v1/transactions.php [QSA,L]
+
+# Anything else under /api/ gets a JSON "Endpoint not found" error.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]

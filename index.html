@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Integration Project</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script>
+    try { document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("library-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")); } catch (e) {}
+  </script>
+  <style>
+    :root {
+      --brand-maroon: #7b1113;
+      --brand-maroon-2: #a51d20;
+      --brand-gold: #f2c200;
+      --brand-navy: #1f3a5f;
+      --brand-navy-2: #2f5a8f;
+
+      --page-bg: #f3f4f7;
+      --surface: #ffffff;
+      --line: rgba(15, 23, 42, .09);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05), 0 2px 8px rgba(15, 23, 42, .06);
+      --shadow-lg: 0 20px 40px -18px rgba(15, 23, 42, .38);
+      --radius: 14px;
+
+      --accent: var(--brand-maroon);
+      --accent-2: var(--brand-maroon-2);
+      --accent-text: var(--brand-maroon);
+      --accent-soft: rgba(123, 17, 19, .08);
+      --accent-rgb: 123, 17, 19;
+    }
+    [data-bs-theme="dark"] {
+      --page-bg: #111317;
+      --surface: #1a1d23;
+      --line: rgba(255, 255, 255, .08);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
+      --shadow-lg: 0 20px 40px -18px rgba(0, 0, 0, .85);
+      --accent-text: #f29a9c;
+      --accent-soft: rgba(242, 154, 156, .12);
+    }
+    .app-librarian {
+      --accent: var(--brand-navy);
+      --accent-2: var(--brand-navy-2);
+      --accent-text: var(--brand-navy);
+      --accent-soft: rgba(31, 58, 95, .08);
+      --accent-rgb: 31, 58, 95;
+    }
+    [data-bs-theme="dark"] .app-librarian {
+      --accent-text: #93b9ec;
+      --accent-soft: rgba(147, 185, 236, .12);
+    }
+
+    body { background: var(--page-bg); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    .card {
+      --bs-card-bg: var(--surface);
+      --bs-card-border-color: var(--line);
+      --bs-card-border-radius: var(--radius);
+      --bs-card-inner-border-radius: calc(var(--radius) - 1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .modal {
+      --bs-modal-bg: var(--surface);
+      --bs-modal-border-width: 0;
+      --bs-modal-border-radius: var(--radius);
+      --bs-modal-inner-border-radius: var(--radius);
+      --bs-modal-header-border-color: var(--line);
+    }
+    .modal-content { box-shadow: var(--shadow-lg); overflow: hidden; }
+    .text-accent { color: var(--accent-text) !important; }
+    kbd { font-size: .75em; padding: .1rem .35rem; }
+    .alert { border-radius: 10px; }
+
+    .btn-accent {
+      --bs-btn-color: #fff;               --bs-btn-bg: var(--accent);          --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;         --bs-btn-hover-bg: var(--accent-2);  --bs-btn-hover-border-color: var(--accent-2);
+      --bs-btn-active-color: #fff;        --bs-btn-active-bg: var(--accent-2); --bs-btn-active-border-color: var(--accent-2);
+      --bs-btn-disabled-color: #fff;      --bs-btn-disabled-bg: var(--accent); --bs-btn-disabled-border-color: var(--accent);
+      --bs-btn-focus-shadow-rgb: var(--accent-rgb);
+    }
+    .btn-gold {
+      --bs-btn-color: #2b2100;            --bs-btn-bg: var(--brand-gold);      --bs-btn-border-color: var(--brand-gold);
+      --bs-btn-hover-color: #2b2100;      --bs-btn-hover-bg: #ffd42a;          --bs-btn-hover-border-color: #ffd42a;
+      --bs-btn-active-color: #2b2100;     --bs-btn-active-bg: #e0b400;         --bs-btn-active-border-color: #e0b400;
+      --bs-btn-focus-shadow-rgb: 242, 194, 0;
+      font-weight: 600;
+    }
+    .btn-icon { width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; border-radius: 50%; }
+
+    .home-hero {
+      position: relative; overflow: hidden; color: #fff; padding: 3.5rem 0 7rem;
+      background:
+        radial-gradient(700px 300px at 15% 0%, rgba(242, 194, 0, .22), transparent 70%),
+        linear-gradient(120deg, var(--brand-maroon) 0%, #4b1630 45%, var(--brand-navy) 100%);
+    }
+    .home-hero h1 { font-weight: 800; letter-spacing: -.02em; }
+    .home-hero .course { display: inline-block; font-size: .8rem; background: rgba(255, 255, 255, .14); padding: .3rem .75rem; border-radius: 999px; }
+    .app-cards { margin-top: -5rem; position: relative; z-index: 2; }
+    .app-card { transition: transform .2s ease, box-shadow .2s ease; color: inherit; }
+    .app-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .app-card .card-body { padding: 1.75rem; }
+    .app-card .app-icon {
+      width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+      font-size: 1.5rem; color: #fff; margin-bottom: 1rem;
+    }
+    .app-card.portal .app-icon    { background: linear-gradient(135deg, var(--brand-maroon), var(--brand-maroon-2)); }
+    .app-card.librarian .app-icon { background: linear-gradient(135deg, var(--brand-navy), var(--brand-navy-2)); }
+    .app-card .feature-list { list-style: none; padding: 0; margin: 1rem 0 1.25rem; font-size: .9rem; }
+    .app-card .feature-list li { padding: .2rem 0; color: var(--bs-secondary-color); }
+    .app-card .feature-list i { color: var(--bs-success); margin-right: .4rem; }
+    .app-card .cta { font-weight: 600; }
+    .app-card.portal .cta    { color: var(--brand-maroon); }
+    .app-card.librarian .cta { color: var(--brand-navy); }
+    [data-bs-theme="dark"] .app-card.portal .cta    { color: #f29a9c; }
+    [data-bs-theme="dark"] .app-card.librarian .cta { color: #93b9ec; }
+    .app-card .cta i { transition: transform .2s ease; display: inline-block; }
+    .app-card:hover .cta i { transform: translateX(4px); }
+
+    .section-title { font-weight: 700; font-size: 1.15rem; }
+    .flow { display: flex; align-items: center; justify-content: center; gap: .75rem; flex-wrap: wrap; }
+    .flow-node {
+      flex: 1 1 150px; max-width: 200px; text-align: center; padding: 1rem .75rem;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+    }
+    .flow-node i { font-size: 1.5rem; display: block; margin-bottom: .35rem; }
+    .flow-node .name { font-weight: 600; font-size: .9rem; }
+    .flow-node .meta { font-size: .75rem; color: var(--bs-secondary-color); }
+    .flow-arrow { color: var(--bs-secondary-color); font-size: 1.2rem; }
+    .method {
+      display: inline-block; min-width: 48px; text-align: center; font-size: .7rem; font-weight: 700;
+      padding: .15rem .4rem; border-radius: 6px; font-family: var(--bs-font-monospace);
+    }
+    .method.get  { background: rgba(25, 135, 84, .14);  color: var(--bs-success-text-emphasis); }
+    .method.post { background: rgba(13, 110, 253, .14); color: var(--bs-primary-text-emphasis); }
+    .method.put  { background: rgba(255, 193, 7, .2);   color: var(--bs-warning-text-emphasis); }
+    .method.delete { background: rgba(220, 53, 69, .14); color: var(--bs-danger-text-emphasis); }
+    .endpoint-table td { font-size: .88rem; vertical-align: middle; }
+
+    .card > .table-responsive { border-radius: inherit; }
+    .card .table { --bs-table-bg: transparent; }
+    .card .table thead th { background: var(--bs-tertiary-bg); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--bs-secondary-color); font-weight: 600; }
+    .card .table td code { white-space: nowrap; }
+    .endpoint-table code { color: var(--bs-body-color); }
+
+    @media (max-width: 575.98px) {
+      .flow-arrow { transform: rotate(90deg); width: 100%; text-align: center; }
+      .flow-node { max-width: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .book-card:hover, .book-card:focus-visible, .app-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body class="app-home">
+  <header class="home-hero">
+    <div class="container" style="max-width: 1000px">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <span class="course">INTE 301 &middot; Machine Experiment No. 8 &middot; Final Integration Project</span>
+        <button type="button" class="btn btn-icon btn-outline-light flex-shrink-0" data-theme-toggle></button>
+      </div>
+      <h1 class="display-6 mt-4 mb-2">Student Portal &amp; Library Management System Integration</h1>
+      <p class="lead mb-0" style="opacity:.85; max-width: 640px">
+        Two web applications that share one library through a REST API. Students explore the catalog,
+        librarians keep the inventory up to date, and every change shows up everywhere right away.
+      </p>
+    </div>
+  </header>
+
+  <main class="container pb-5" style="max-width: 1000px">
+    <div class="row g-4 app-cards">
+      <div class="col-md-6">
+        <a class="card app-card portal h-100 text-decoration-none" href="student-portal/">
+          <div class="card-body">
+            <div class="app-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <h2 class="h4 mb-1">Student Portal</h2>
+            <p class="text-body-secondary mb-0">Search and browse the library catalog and check book availability.</p>
+            <ul class="feature-list">
+              <li><i class="bi bi-check-circle-fill"></i>Search by title or author</li>
+              <li><i class="bi bi-check-circle-fill"></i>Browse by category, filter to books on the shelf</li>
+              <li><i class="bi bi-check-circle-fill"></i>Live availability for every book</li>
+              <li><i class="bi bi-check-circle-fill"></i>See your borrowed books and due dates</li>
+            </ul>
+            <span class="cta">Open Student Portal <i class="bi bi-arrow-right"></i></span>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-6">
+        <a class="card app-card librarian h-100 text-decoration-none" href="library-system/">
+          <div class="card-body">
+            <div class="app-icon"><i class="bi bi-building"></i></div>
+            <h2 class="h4 mb-1">Library Management System</h2>
+            <p class="text-body-secondary mb-0">Librarians view the inventory and update available copies.</p>
+            <ul class="feature-list">
+              <li><i class="bi bi-check-circle-fill"></i>Inventory overview, quick +/&minus; updates</li>
+              <li><i class="bi bi-check-circle-fill"></i>Add and edit books</li>
+              <li><i class="bi bi-check-circle-fill"></i>Record loans and returns, track overdue books</li>
+              <li><i class="bi bi-check-circle-fill"></i>Administrators manage users, roles and settings</li>
+            </ul>
+            <span class="cta">Open Library Management <i class="bi bi-arrow-right"></i></span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <section class="mt-5">
+      <h2 class="section-title mb-3">How the integration works</h2>
+      <div class="card"><div class="card-body p-4">
+        <div class="flow">
+          <div class="flow-node"><i class="bi bi-mortarboard text-danger"></i><div class="name">Student Portal</div><div class="meta">reads books</div></div>
+          <div class="flow-arrow"><i class="bi bi-arrow-left-right"></i></div>
+          <div class="flow-node"><i class="bi bi-hdd-network text-primary"></i><div class="name">REST API</div><div class="meta"><code>/library/api/v1</code></div></div>
+          <div class="flow-arrow"><i class="bi bi-arrow-left-right"></i></div>
+          <div class="flow-node"><i class="bi bi-database text-success"></i><div class="name">MySQL</div><div class="meta"><code>library_db</code></div></div>
+          <div class="flow-arrow"><i class="bi bi-arrow-left-right"></i></div>
+          <div class="flow-node"><i class="bi bi-building text-info"></i><div class="name">Library Management</div><div class="meta">updates copies</div></div>
+        </div>
+        <p class="small text-body-secondary text-center mb-0 mt-3">
+          Neither app touches the database directly: every request goes through the API, which checks the access token and the user's role.
+        </p>
+      </div></div>
+    </section>
+
+    <div class="row g-4 mt-1">
+      <section class="col-lg-6">
+        <h2 class="section-title mb-3 mt-4">Demo accounts</h2>
+        <div class="card"><div class="table-responsive">
+          <table class="table table-sm mb-0 align-middle">
+            <thead><tr><th class="ps-3">Role</th><th>Email</th><th class="pe-3">Password</th></tr></thead>
+            <tbody>
+              <tr><td class="ps-3">Student</td><td><code>student@library.local</code></td><td class="pe-3"><code>student123</code></td></tr>
+              <tr><td class="ps-3">Librarian</td><td><code>librarian@library.local</code></td><td class="pe-3"><code>librarian123</code></td></tr>
+              <tr><td class="ps-3">Administrator</td><td><code>admin@library.local</code></td><td class="pe-3"><code>admin123</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </section>
+
+      <section class="col-lg-6">
+        <h2 class="section-title mb-3 mt-4">API endpoints</h2>
+        <div class="card"><div class="table-responsive">
+          <table class="table table-sm mb-0 endpoint-table">
+            <tbody>
+              <tr><td class="ps-3"><span class="method post">POST</span></td><td><code>/v1/login</code></td><td class="pe-3 text-body-secondary">Log in, get an access token</td></tr>
+              <tr><td class="ps-3"><span class="method post">POST</span></td><td><code>/v1/logout</code></td><td class="pe-3 text-body-secondary">Revoke the token</td></tr>
+              <tr><td class="ps-3"><span class="method get">GET</span></td><td><code>/v1/me</code></td><td class="pe-3 text-body-secondary">Current user</td></tr>
+              <tr><td class="ps-3"><span class="method get">GET</span></td><td><code>/v1/books?search=</code></td><td class="pe-3 text-body-secondary">List or search books</td></tr>
+              <tr><td class="ps-3"><span class="method post">POST</span></td><td><code>/v1/books</code></td><td class="pe-3 text-body-secondary">Add a book (staff only)</td></tr>
+              <tr><td class="ps-3"><span class="method get">GET</span></td><td><code>/v1/books/{id}</code></td><td class="pe-3 text-body-secondary">One book</td></tr>
+              <tr><td class="ps-3"><span class="method put">PUT</span></td><td><code>/v1/books/{id}</code></td><td class="pe-3 text-body-secondary">Edit a book (staff only)</td></tr>
+              <tr><td class="ps-3"><span class="method get">GET</span></td><td><code>/v1/books/{id}/availability</code></td><td class="pe-3 text-body-secondary">Live availability</td></tr>
+              <tr><td class="ps-3"><span class="method put">PUT</span></td><td><code>/v1/books/{id}/availability</code></td><td class="pe-3 text-body-secondary">Update copies (staff only)</td></tr>
+              <tr><td class="ps-3"><span class="method get">GET</span></td><td><code>/v1/users</code></td><td class="pe-3 text-body-secondary">List accounts (administrator)</td></tr>
+              <tr><td class="ps-3"><span class="method post">POST</span></td><td><code>/v1/users</code></td><td class="pe-3 text-body-secondary">Create an account (administrator)</td></tr>
+              <tr><td class="ps-3"><span class="method put">PUT</span></td><td><code>/v1/users/{id}</code></td><td class="pe-3 text-body-secondary">Edit name, email, role, password (administrator)</td></tr>
+              <tr><td class="ps-3"><span class="method delete">DELETE</span></td><td><code>/v1/users/{id}</code></td><td class="pe-3 text-body-secondary">Delete an account (administrator)</td></tr>
+              <tr><td class="ps-3"><span class="method get">GET</span></td><td><code>/v1/settings</code></td><td class="pe-3 text-body-secondary">Read system settings</td></tr>
+              <tr><td class="ps-3"><span class="method put">PUT</span></td><td><code>/v1/settings</code></td><td class="pe-3 text-body-secondary">Change system settings (administrator)</td></tr>
+              <tr><td class="ps-3"><span class="method get">GET</span></td><td><code>/v1/transactions</code></td><td class="pe-3 text-body-secondary">Borrowing records (students: their own)</td></tr>
+              <tr><td class="ps-3"><span class="method post">POST</span></td><td><code>/v1/transactions</code></td><td class="pe-3 text-body-secondary">Record a loan (staff)</td></tr>
+              <tr><td class="ps-3"><span class="method get">GET</span></td><td><code>/v1/transactions/{id}</code></td><td class="pe-3 text-body-secondary">One borrowing record</td></tr>
+              <tr><td class="ps-3"><span class="method put">PUT</span></td><td><code>/v1/transactions/{id}/return</code></td><td class="pe-3 text-body-secondary">Record a return (staff)</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.querySelector("[data-theme-toggle]");
+      function paint() {
+        const dark = root.getAttribute("data-bs-theme") === "dark";
+        btn.innerHTML = "<i class=\"bi " + (dark ? "bi-sun" : "bi-moon-stars") + "\"></i>";
+        btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+        btn.title = btn.getAttribute("aria-label");
+      }
+      paint();
+      btn.addEventListener("click", function () {
+        const next = root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-bs-theme", next);
+        try { localStorage.setItem("library-theme", next); } catch (e) {}
+        paint();
+      });
+    })();
+  </script>
+</body>
+</html>
